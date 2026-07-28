@@ -1,0 +1,73 @@
+# Compose file for the remote MCP server template.
+#
+# Runs two services:
+#   mcp          — the MCP server + OAuth 2.1 authorization server (port 4000)
+#   mock-backend — the demo API + login/consent page (port 3000)
+#
+# Usage
+# -----
+# Local:
+#     cp .env.example .env   # adjust as needed
+#     docker compose up --build
+#
+# Coolify (or any PaaS with a Traefik-style proxy):
+#     - Create a new "Docker Compose" resource
+#     - Point it at this file
+#     - Set environment variables in the UI; do NOT commit a .env
+#     - Attach a domain to the mcp service and set MCP_PUBLIC_URL to that
+#       exact public URL (https://...). Claude requires HTTPS.
+#     - In production you would drop the mock-backend service entirely and
+#       point BACKEND_API_URL / AUTH_APP_URL at your real stack.
+
+services:
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: remote-mcp-oauth-template:latest
+    restart: unless-stopped
+
+    ports:
+      - "${PORT:-4000}:4000"
+
+    environment:
+      PORT: 4000
+      # Public URL MCP clients reach the server at.
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-http://localhost:4000}
+      # Backend the tools proxy to. Inside compose, the mock backend is
+      # reachable at its service hostname.
+      BACKEND_API_URL: ${BACKEND_API_URL:-http://mock-backend:3000}
+      # Where the BROWSER gets sent for login + consent — must be reachable
+      # from the user's machine, hence localhost here, not the service name.
+      AUTH_APP_URL: ${AUTH_APP_URL:-http://localhost:3000}
+      # Origins allowed to call the OAuth bridge endpoints from a browser.
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://claude.ai,https://*.anthropic.com,https://*.claude.ai,http://localhost:3000}
+
+    # Tiny logging caps so a runaway log can't fill the host disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mock-backend:
+    image: remote-mcp-oauth-template:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["node", "mock-backend/server.js"]
+    restart: unless-stopped
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      MOCK_PORT: 3000
+      # The consent page in the browser calls the MCP server at this URL.
+      MCP_URL: ${MCP_PUBLIC_URL:-http://localhost:4000}
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

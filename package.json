@@ -1,0 +1,25 @@
+{
+  "name": "remote-mcp-oauth-template",
+  "version": "1.0.0",
+  "description": "Template for a remote Model Context Protocol (MCP) server with a built-in OAuth 2.1 authorization server (auth code + PKCE + dynamic client registration). Delegates login/consent to your existing web app and passes your backend's JWT through as the access token — no session state on the MCP server.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "mock-backend": "node mock-backend/server.js",
+    "test": "node scripts/smoketest.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "zod": "^3.23.8"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

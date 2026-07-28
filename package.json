@@ -5,6 +5,38 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "author": "Mustafa Baysal (https://github.com/mstfbysl)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mstfbysl/remote-mcp-oauth-template.git"
+  },
+  "homepage": "https://github.com/mstfbysl/remote-mcp-oauth-template#readme",
+  "bugs": {
+    "url": "https://github.com/mstfbysl/remote-mcp-oauth-template/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "remote-mcp-server",
+    "oauth",
+    "oauth2",
+    "oauth21",
+    "pkce",
+    "dynamic-client-registration",
+    "authorization-server",
+    "streamable-http",
+    "jwt",
+    "claude",
+    "claude-ai",
+    "anthropic",
+    "ai-agents",
+    "llm-tools",
+    "express",
+    "nodejs",
+    "template",
+    "boilerplate"
+  ],
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

@@ -1,10 +1,39 @@
-# Remote MCP Server with OAuth 2.1 — Template
+# Remote MCP Server with OAuth 2.1 — Node.js Template
 
-A production-shaped template for a **remote [Model Context Protocol](https://modelcontextprotocol.io) server** that authenticates real users with **OAuth 2.1** (authorization code + PKCE + dynamic client registration) and proxies tool calls to your existing backend API.
+[![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![MCP: Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-8A2BE2)](https://modelcontextprotocol.io)
+[![OAuth 2.1 + PKCE](https://img.shields.io/badge/OAuth%202.1-PKCE%20%2B%20DCR-orange)](#oauth-specifics)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/mstfbysl/remote-mcp-oauth-template/pulls)
 
-Connect it to Claude (or any MCP client that supports OAuth), sign in through a browser consent screen, and every tool call runs as *that* user — with your backend's normal per-user permissions.
+A production-shaped template for a **remote [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server** that authenticates real users with **OAuth 2.1** — authorization code grant + **PKCE** + **dynamic client registration** — and proxies tool calls to your existing backend API over **Streamable HTTP**.
+
+Connect it to **Claude** as a custom connector (or to any MCP client that supports OAuth, like **MCP Inspector**), sign in through a browser consent screen, and every tool call runs as *that* user — with your backend's normal per-user permissions.
 
 **Why this exists:** remote MCP servers are easy; remote MCP servers with a *working* OAuth flow are not. Most examples either skip auth entirely or bake an API key into the client config. This template shows the full flow end-to-end, runnable locally in two commands, with no database and no external identity provider.
+
+## Features
+
+- 🔐 **Built-in OAuth 2.1 authorization server** — authorization code grant, S256 PKCE, public clients, dynamic client registration (RFC 7591), discovery metadata (RFC 8414 + RFC 9728)
+- 🪄 **JWT passthrough** — `access_token === your backend's JWT`, so there is no token store, no refresh rotation, no session database
+- 🌊 **Streamable HTTP MCP endpoint** at `/mcp` — stateless, fresh server per request, proper `401` + `WWW-Authenticate` challenge
+- 👤 **Per-user permissions for free** — every tool call carries the user's own JWT to your API
+- ⚡ **Local demo in 2 commands** — zero-dependency mock backend with a working login + consent page
+- ✅ **Full-flow smoke test** — registration → consent → PKCE exchange → replay protection → a real `tools/call`
+- 🐳 **Deployment configs** — multi-stage Dockerfile, docker-compose, Coolify walkthrough
+
+## Table of contents
+
+- [The trick: access_token === your backend's JWT](#the-trick-access_token--your-backends-jwt)
+- [How it fits together](#how-it-fits-together)
+- [Try it locally (2 minutes)](#try-it-locally-2-minutes)
+- [Adapting it to your backend](#adapting-it-to-your-backend)
+- [Deployment](#deployment)
+- [Environment variables](#environment-variables)
+- [Adding it to Claude](#adding-it-to-claude-custom-connector)
+- [Demo tools](#demo-tools)
+- [OAuth specifics](#oauth-specifics)
+- [Project layout](#project-layout)
 
 ## The trick: `access_token === your backend's JWT`
 
@@ -175,7 +204,7 @@ The `issuer` in that metadata response MUST equal `MCP_PUBLIC_URL` exactly, othe
 
 See [`.env.example`](.env.example) for the annotated template. Note there are **no credentials** here — each user signs in interactively through the browser.
 
-## Adding it to Claude
+## Adding it to Claude (custom connector)
 
 1. Make sure the MCP server is reachable at `https://mcp.your-domain.com`.
 2. In Claude → Settings → Connectors → **Add custom connector**.
